@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FFF4F2">
+  <meta name="theme-color" content="#F2F1EF">
   <title>SPX Book</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -14,9 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="SPX Book">
   <link rel="preload" href="fonts/EkkamaiVibe-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/EkkamaiVibe-Heavy.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Noto+Serif+Thai:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=34">
+  <link rel="stylesheet" href="style.css?v=35">
 </head>
 <body>
   <!-- กำลังโหลด -->
@@ -56,8 +54,8 @@
     <header class="topbar">
       <div class="brand small">SPX <span>Book</span></div>
       <div class="who">
-        <button id="sound-toggle" class="icon-btn" type="button" aria-pressed="true" title="เสียงแจ้งเตือนเมื่องานสำเร็จ">🔔</button>
-        <button id="sound-test" class="icon-btn small-txt" type="button" title="ทดสอบเสียง">▶ ทดสอบ</button>
+        <button id="sound-toggle" class="icon-btn" type="button" aria-pressed="true" title="เสียงแจ้งเตือนเมื่องานสำเร็จ"></button>
+        <button id="sound-test" class="icon-btn small-txt" type="button" title="ทดสอบเสียง">ทดสอบ</button>
         <span id="who-email"></span>
         <button class="link js-logout" type="button">ออก</button>
       </div>
@@ -69,15 +67,15 @@
     <section id="page-send" class="page">
       <div class="card">
         <h2 class="card-title"><span class="ci ci-rose" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span>บุ๊คงาน PUP</h2>
-        <p class="book-time-notice" role="note">เริ่มรับงาน 13:30</p>
+        <p class="book-time-notice" role="note">เริ่มรับงาน <span class="cutoff">13:30</span></p>
         <label>ร้าน (ช่องละ 1 ร้าน)</label>
         <div id="book-pups" class="stack pup-fields"></div>
-        <button id="book-add" class="btn add-btn block" type="button">＋ เพิ่มช่อง</button>
+        <button id="book-add" class="btn add-btn block" type="button">เพิ่มช่อง</button>
         <p class="muted small hint">พิมพ์ชื่อร้านหรือ PUP ID แล้วแตะเลือกจากรายการ — ช่องที่ว่างจะถูกข้าม</p>
 
         <label>คนขับ (ช่องละ 1 คน)</label>
         <div id="book-drivers" class="stack pup-fields"></div>
-        <button id="book-drv-add" class="btn add-btn block" type="button">＋ เพิ่มคนขับ</button>
+        <button id="book-drv-add" class="btn add-btn block" type="button">เพิ่มคนขับ</button>
         <p class="muted small hint">พิมพ์ชื่อหรือรหัสพนักงาน — วางหลายรหัสคั่นด้วยลูกน้ำ เว้นวรรค หรือขึ้นบรรทัดใหม่ได้ — สูงสุด 20 คน</p>
 
         <button id="send-btn" class="btn primary block big" type="button">ส่งงาน</button>
@@ -88,7 +86,7 @@
 
     <!-- เปลี่ยนคนขับ -->
     <section id="page-reassign" class="page" hidden>
-      <p class="book-time-notice" role="note">เริ่มรับงาน 13:30</p>
+      <p class="book-time-notice" role="note">เริ่มรับงาน <span class="cutoff">13:30</span></p>
       <div class="card">
         <h2 class="card-title"><span class="ci ci-amber" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></span>เปลี่ยนคนขับ (ร้านเดียว)</h2>
         <form id="ra-form" novalidate>
@@ -108,7 +106,7 @@
           <input id="mra-current" class="js-drv-ac" type="text" placeholder="พิมพ์ชื่อหรือรหัสพนักงาน" autocomplete="off" spellcheck="false">
           <label>PUP ID</label>
           <div id="mra-pups" class="stack pup-fields"></div>
-          <button id="mra-add" class="btn small" type="button">+ เพิ่มช่อง</button>
+          <button id="mra-add" class="btn small" type="button">เพิ่มช่อง</button>
           <label for="mra-target">Driver ID ปลายทาง</label>
           <input id="mra-target" class="js-drv-ac" type="text" placeholder="พิมพ์ชื่อหรือรหัสพนักงาน" autocomplete="off" spellcheck="false">
           <button id="mra-btn" class="btn primary block big" type="submit">ส่งงาน Mass re-assign</button>
@@ -192,12 +190,12 @@
 
   <!-- อุดหนุนบอต -->
   <footer class="donate-bar">
-    <button id="donate-btn" class="btn donate-btn" type="button">🤖 อุดหนุนบอตหนูหน่อยน้า</button>
+    <button id="donate-btn" class="btn donate-btn" type="button">อุดหนุนบอต</button>
   </footer>
   <div id="donate-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="donate-title" hidden>
     <div class="modal-card">
-      <h2 id="donate-title">ช่วยอุดหนุนบอตหนูหน่อยน้า 🥺</h2>
-      <p class="muted">ค่าไฟ ค่าเน็ต ค่าขนมให้บอตบุ๊คงานได้ทุกวัน เท่าไหร่ก็ได้ ขอบคุณครับ 💛</p>
+      <h2 id="donate-title">อุดหนุนบอต</h2>
+      <p class="muted">ค่าไฟ ค่าเน็ต และค่าขนมให้บอตบุ๊คงานได้ทุกวัน เท่าไหร่ก็ได้ ขอบคุณครับ</p>
       <img src="img/promptpay.jpg" alt="QR พร้อมเพย์ นิติพนธ์ แดงเนียม" class="qr" loading="lazy">
       <div class="modal-actions">
         <a class="btn primary" href="img/promptpay.jpg" download="promptpay-spx-book.jpg">บันทึกรูป</a>
@@ -208,13 +206,13 @@
 
   <div id="book-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="book-modal-title" hidden>
     <div class="modal-card">
-      <h2 id="book-modal-title">ตรวจร้านก่อนส่งนะ 🙏</h2>
-      <p class="book-modal-tip">ถ้าจะบุ๊คหลายร้าน ให้เพิ่มให้ครบแล้วส่งทีเดียวเลยนะ จะได้ไม่เด้งหลายรอบ</p>
+      <h2 id="book-modal-title">ตรวจร้านก่อนส่ง</h2>
+      <p class="book-modal-tip">ถ้าจะบุ๊คหลายร้าน ให้เพิ่มให้ครบแล้วส่งทีเดียว จะได้ไม่เด้งหลายรอบ</p>
       <div class="book-modal-sum"><span id="book-modal-count"></span> — Driver <b id="book-modal-driver"></b></div>
       <ol id="book-modal-list" class="book-modal-list"></ol>
       <div class="modal-actions book-actions">
         <button id="book-modal-back" class="btn" type="button">กลับไปเพิ่มร้าน</button>
-        <button id="book-modal-donate" class="btn cute-btn" type="button">🥺 อุดหนุนหนูหน่อย 5 บาทก็พอ</button>
+        <button id="book-modal-donate" class="btn cute-btn" type="button">อุดหนุน 5 บาท</button>
       </div>
       <button id="book-modal-ok" class="btn primary block big confirm-send" type="button">ยืนยันส่งงาน</button>
     </div>
@@ -222,7 +220,7 @@
 
   <div id="dis-modal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="dis-title" hidden>
     <div class="modal-card danger-modal">
-      <div class="danger-icon">⚠️</div>
+      <div class="danger-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/></svg></div>
       <h2 id="dis-title">ยืนยัน Disable งาน Accepted ทั้งหมดของ Driver นี้?</h2>
       <div id="dis-show" class="big-id"></div>
       <p class="danger-note">ย้อนกลับไม่ได้</p>
@@ -235,11 +233,11 @@
     </div>
   </div>
 
-  <button id="install-btn" class="btn primary install-fab" type="button" hidden>📲 ติดตั้งแอป</button>
+  <button id="install-btn" class="btn install-fab" type="button" hidden>ติดตั้งแอป</button>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
   <script src="pwa.js"></script>
   <script src="donate.js"></script>
   <script src="theme.js"></script>

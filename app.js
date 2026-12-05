@@ -256,7 +256,7 @@
       + drivers.map((d) => d + (drvName(d) ? " · " + drvName(d) : "")).join(", ");
     $("book-modal-list").innerHTML = state.selected.map((p) => {
       const n = shopName(p);
-      return `<li>${n ? `<b>${esc(n)}</b> · ` : ""}<span class="muted">${esc(p)}</span></li>`;
+      return `<li>${n ? `<b>${esc(n)}</b> ` : ""}<span class="muted">${esc(p)}</span></li>`;
     }).join("");
     bookModal.hidden = false;
     document.body.classList.add("modal-open");
@@ -337,9 +337,12 @@
   snd.preload = "auto";
   let soundOn = localStorage.getItem(SOUND_KEY) !== "off";
   let audioUnlocked = false;
+  function bellIcon(off) {
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>${off ? '<path d="M4 4l16 16"/>' : ""}</svg>`;
+  }
   function renderSoundBtn() {
     const b = $("sound-toggle");
-    b.textContent = soundOn ? "🔔" : "🔕";
+    b.innerHTML = bellIcon(!soundOn);
     b.setAttribute("aria-pressed", String(soundOn));
     b.title = soundOn ? "เสียงเปิดอยู่ (กดเพื่อปิด)" : "เสียงปิดอยู่ (กดเพื่อเปิด)";
     $("sound-test").hidden = !soundOn;
@@ -850,7 +853,7 @@
         </div>
         <div class="job-shops">${esc((j.pup_ids || []).map((p, i) => shopName(p) || (j.shop_names || [])[i] || p).join(", "))}</div>
         <div class="muted small">${esc(j.pup_ids.join(", "))}</div>
-        <div class="job-meta">${driverLine(j)}${state.isAdmin ? `<span class="small">👤 ขอโดย <b>${esc(j.sender_email)}</b></span>` : ""}</div>
+        <div class="job-meta">${driverLine(j)}${state.isAdmin ? `<span class="small">ขอโดย <b>${esc(j.sender_email)}</b></span>` : ""}</div>
         ${(j.note || j.error) ? `<div class="muted small">${esc(j.error || j.note)}</div>` : ""}
       </div>`).join("");
   }

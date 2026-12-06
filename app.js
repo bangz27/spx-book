@@ -25,11 +25,17 @@
   function showView(name) {
     for (const v of ["loading", "login", "denied", "app"]) $("view-" + v).hidden = v !== name;
     state.view = name;
+    const skip = $("skip-link");
+    if (skip) skip.setAttribute("href", "#view-" + name);
   }
   function showMsg(el, type, html) {
     el.className = "msg " + (type || "");
+    el.setAttribute("role", type === "error" ? "alert" : "status");
     el.innerHTML = html;
     el.hidden = !html;
+  }
+  function markInvalid(el) {
+    if (el) el.setAttribute("aria-invalid", "true");
   }
   function bkkTime(ts) {
     return new Date(ts).toLocaleTimeString("th-TH", {
@@ -83,8 +89,18 @@
     const email = $("login-email").value.trim().toLowerCase();
     const password = $("login-password").value;
     const msg = $("login-msg");
-    if (!/^\S+@\S+\.\S+$/.test(email)) return showMsg(msg, "error", "กรุณากรอกอีเมลให้ถูกต้อง");
-    if (!password) return showMsg(msg, "error", "กรุณากรอกรหัสผ่าน");
+    $("login-email").removeAttribute("aria-invalid");
+    $("login-password").removeAttribute("aria-invalid");
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      markInvalid($("login-email"));
+      $("login-email").focus();
+      return showMsg(msg, "error", "กรุณากรอกอีเมลให้ถูกต้อง");
+    }
+    if (!password) {
+      markInvalid($("login-password"));
+      $("login-password").focus();
+      return showMsg(msg, "error", "กรุณากรอกรหัสผ่าน");
+    }
 
     const btn = $("login-btn");
     btn.disabled = true;
@@ -97,6 +113,9 @@
     if (error) {
       const m = String(error.message || "");
       if (/invalid login credentials|invalid_credentials/i.test(m) || error.code === "invalid_credentials") {
+        markInvalid($("login-email"));
+        markInvalid($("login-password"));
+        $("login-email").focus();
         showMsg(msg, "error", "อีเมลหรือรหัสผ่านไม่ถูกต้อง");
       } else if (/not confirmed/i.test(m)) {
         showMsg(msg, "error", "บัญชียังไม่ได้ยืนยัน กรุณาติดต่อแอดมิน");
@@ -153,12 +172,12 @@
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => switchTab(t.dataset.tab)));
 
   // ---------- ช่องร้าน (ช่องละ 1 ร้าน) ----------
-  const PH = "เช่น up2u, ตั้งเจริญ, สัง, พิชา หรือ PUP ID";
+  const PH = "ชื่อร้าน หรือ PUP ID";
   function updateRowHint(inp) {
     const hint = inp.closest(".book-row").querySelector(".row-hint");
     const v = inp.value.trim().toUpperCase();
     const n = /^[A-Z0-9]{5,40}$/.test(v) ? shopName(v) : "";
-    hint.textContent = n ? "✓ " + n : "";
+    hint.textContent = n ? "พบ " + n : "";
     hint.hidden = !n;
   }
   function syncBookDel() {
@@ -237,6 +256,7 @@
       const r = resolvePup(inp.value);
       if (!r.pup) {
         showMsg(msg, "error", `ช่องที่ ${i + 1}: ${esc(r.err)}`);
+        markInvalid(inp);
         inp.focus();
         if (r.many) inp.dispatchEvent(new Event("input", { bubbles: true }));
         return;
@@ -299,7 +319,7 @@
     const { data: r, error } = await sb.rpc("submit_job", { p_pup_ids: state.selected, p_driver_ids: drivers });
 
     if (!error && r && !r.duplicate) {
-      sendBtn.textContent = "ส่งแล้ว ✅";
+      sendBtn.textContent = "ส่งแล้ว";
       sendBtn.classList.add("done");
       showMsg(msg, "ok", `ส่งงานเรียบร้อย รอ Bot บุ๊คให้ · ${esc(r.sent_at || "")}`);
       $("send-new").hidden = false;
@@ -344,6 +364,7 @@
     const b = $("sound-toggle");
     b.innerHTML = bellIcon(!soundOn);
     b.setAttribute("aria-pressed", String(soundOn));
+    b.setAttribute("aria-label", soundOn ? "ปิดเสียงแจ้งเตือน" : "เปิดเสียงแจ้งเตือน");
     b.title = soundOn ? "เสียงเปิดอยู่ (กดเพื่อปิด)" : "เสียงปิดอยู่ (กดเพื่อเปิด)";
     $("sound-test").hidden = !soundOn;
   }
@@ -540,7 +561,7 @@
   }
   function updateDrvHint(inp) {
     const h = drvHintEl(inp), v = inp.value.trim(), n = /^\d+$/.test(v) ? drvName(v) : "";
-    h.textContent = n ? "✓ " + n : ""; h.hidden = !n;
+    h.textContent = n ? "พบ " + n : ""; h.hidden = !n;
   }
   document.querySelectorAll(".js-drv-ac").forEach(drvHintEl);
   // แปลงชื่อ → รหัส (ตัวเลขพิมพ์เองได้เสมอ)
@@ -560,6 +581,7 @@
     const inp = $(id), r = resolveDriver(inp.value);
     if (!r.code) {
       showMsg(msg, "error", `${esc(label)}: ${esc(r.err)}`);
+      markInvalid(inp);
       inp.focus();
       if (r.many) inp.dispatchEvent(new Event("input", { bubbles: true }));
       return "";
@@ -668,17 +690,18 @@
       const r = resolveDriver(inp.value);
       if (!r.code) {
         showMsg(msg, "error", `คนขับช่องที่ ${i + 1}: ${esc(r.err)}`);
+        markInvalid(inp);
         inp.focus();
         if (r.many) inp.dispatchEvent(new Event("input", { bubbles: true }));
         return null;
       }
-      if (!/^\d+$/.test(r.code)) { showMsg(msg, "error", "Driver ID ต้องเป็นตัวเลขเท่านั้น"); inp.focus(); return null; }
+      if (!/^\d+$/.test(r.code)) { showMsg(msg, "error", "Driver ID ต้องเป็นตัวเลขเท่านั้น"); markInvalid(inp); inp.focus(); return null; }
       if (codes.includes(r.code)) { inp.closest(".book-row").remove(); continue; } // ซ้ำ: ลบช่องนี้ทิ้ง
       inp.value = r.code; updateDrvHint(inp);
       codes.push(r.code);
     }
     syncDrvDel();
-    if (!codes.length) { showMsg(msg, "error", "กรุณากรอก Driver ID อย่างน้อย 1 คน"); (all[0] || $("book-drv-add")).focus(); return null; }
+    if (!codes.length) { showMsg(msg, "error", "กรุณากรอก Driver ID อย่างน้อย 1 คน"); markInvalid(all[0]); (all[0] || $("book-drv-add")).focus(); return null; }
     if (codes.length > MAX_DRV) { showMsg(msg, "error", `ใส่คนขับได้ไม่เกิน ${MAX_DRV} คนต่องาน`); return null; }
     return codes;
   }
@@ -686,6 +709,7 @@
   // ---------- เปลี่ยนคนขับ ----------
   const PUP_RE = /^PUP[A-Z0-9]{3,37}$/;
   document.addEventListener("input", (e) => {
+    if (e.isTrusted && e.target && e.target.removeAttribute) e.target.removeAttribute("aria-invalid");
     if (e.target.classList && e.target.classList.contains("js-digits")) {
       const v = e.target.value.replace(/\D/g, "");
       if (v !== e.target.value) e.target.value = v;
@@ -719,7 +743,7 @@
     syncBookCutoff();
     if (!canBookNow()) return showMsg(msg, "error", bookBlockedMsg);
     const pup = $("ra-pup").value.trim().toUpperCase();
-    if (!PUP_RE.test(pup)) return showMsg(msg, "error", "PUP ID ต้องขึ้นต้นด้วย PUP ตามด้วยตัวอักษรอังกฤษ/ตัวเลข");
+    if (!PUP_RE.test(pup)) { markInvalid($("ra-pup")); $("ra-pup").focus(); return showMsg(msg, "error", "PUP ID ต้องขึ้นต้นด้วย PUP ตามด้วยตัวอักษรอังกฤษ/ตัวเลข"); }
     const drv = drvField("ra-driver", msg, "Driver ID ใหม่");
     if (!drv) return;
     busy($("ra-btn"), async () => {
@@ -768,13 +792,19 @@
     const cur = drvField("mra-current", msg, "Driver ID ปัจจุบัน");
     if (!cur) return;
     const pups = [...new Set([...document.querySelectorAll(".mra-pup")].map((i) => i.value.trim().toUpperCase()).filter(Boolean))];
-    if (!pups.length) return showMsg(msg, "error", "กรุณากรอก PUP ID อย่างน้อย 1 ร้าน");
+    const pupInputs = [...document.querySelectorAll(".mra-pup")];
+    if (!pups.length) { markInvalid(pupInputs[0]); if (pupInputs[0]) pupInputs[0].focus(); return showMsg(msg, "error", "กรุณากรอก PUP ID อย่างน้อย 1 ร้าน"); }
     const bad = pups.find((p) => !PUP_RE.test(p));
-    if (bad) return showMsg(msg, "error", `PUP ID ไม่ถูกต้อง: ${esc(bad)} (ต้องขึ้นต้นด้วย PUP)`);
+    if (bad) {
+      const badInp = pupInputs.find((i) => i.value.trim().toUpperCase() === bad);
+      markInvalid(badInp);
+      if (badInp) badInp.focus();
+      return showMsg(msg, "error", `PUP ID ไม่ถูกต้อง: ${esc(bad)} (ต้องขึ้นต้นด้วย PUP)`);
+    }
     if (pups.length > 30) return showMsg(msg, "error", "กรอก PUP ได้ไม่เกิน 30 ร้านต่อครั้ง");
     const tgt = drvField("mra-target", msg, "Driver ID ปลายทาง");
     if (!tgt) return;
-    if (cur === tgt) return showMsg(msg, "error", "Driver ID ปัจจุบันและปลายทางต้องไม่ซ้ำกัน");
+    if (cur === tgt) { markInvalid($("mra-target")); $("mra-target").focus(); return showMsg(msg, "error", "Driver ID ปัจจุบันและปลายทางต้องไม่ซ้ำกัน"); }
     busy($("mra-btn"), async () => {
       const { data: r, error } = await sb.rpc("submit_mass_reassign", { p_current_driver_id: cur, p_pup_ids: pups, p_target_driver_id: tgt });
       if (resultMsg(msg, r, error) && !error && !r.duplicate) { e.target.reset(); resetMass(); }
@@ -831,8 +861,14 @@
       .gte("created_at", todayStartIso())
       .order("created_at", { ascending: false })
       .limit(500);
-    if (error) { list.innerHTML = '<p class="msg error">โหลดประวัติไม่สำเร็จ</p>'; return; }
+    const live = $("history-status");
+    if (error) {
+      list.innerHTML = '<p class="msg error" role="alert">โหลดประวัติไม่สำเร็จ</p>';
+      if (live) live.textContent = "โหลดประวัติไม่สำเร็จ";
+      return;
+    }
     $("history-count").textContent = data.length;
+    if (live) live.textContent = `วันนี้มี ${data.length} งาน`;
     if (!data.length) { list.innerHTML = '<p class="muted">วันนี้ยังไม่มีงาน</p>'; return; }
     const typeLabel = { book: "บุ๊คงาน", reassign: "เปลี่ยนคนขับ", mass_reassign: "Mass re-assign", disable: "Disable" };
     const driverLine = (j) => {
@@ -880,7 +916,7 @@
     e.preventDefault();
     const email = $("user-email").value.trim().toLowerCase();
     const msg = $("user-msg");
-    if (!/^\S+@\S+\.\S+$/.test(email)) return showMsg(msg, "error", "อีเมลไม่ถูกต้อง");
+    if (!/^\S+@\S+\.\S+$/.test(email)) { markInvalid($("user-email")); $("user-email").focus(); return showMsg(msg, "error", "อีเมลไม่ถูกต้อง"); }
     const { error } = await sb.from("allowed_emails").upsert({
       email, name: $("user-name").value.trim() || null, is_admin: $("user-admin").checked,
     });
@@ -932,8 +968,8 @@
     const nick = ($("shop-nick") && $("shop-nick").value.trim()) || "";
     const addr = $("shop-addr").value.trim();
     const msg = $("shop-msg");
-    if (!/^PUP[A-Z0-9]{3,37}$/.test(pup)) return showMsg(msg, "error", "PUP ID ต้องขึ้นต้นด้วย PUP ตามด้วยตัวอักษรอังกฤษ/ตัวเลข");
-    if (!name) return showMsg(msg, "error", "กรุณากรอกชื่อร้าน");
+    if (!/^PUP[A-Z0-9]{3,37}$/.test(pup)) { markInvalid($("shop-pup")); $("shop-pup").focus(); return showMsg(msg, "error", "PUP ID ต้องขึ้นต้นด้วย PUP ตามด้วยตัวอักษรอังกฤษ/ตัวเลข"); }
+    if (!name) { markInvalid($("shop-name")); $("shop-name").focus(); return showMsg(msg, "error", "กรุณากรอกชื่อร้าน"); }
     const existing = state.dir.find((d) => d.pup === pup);
     const { error } = await sb.from("pup_directory").upsert({
       pup_id: pup, shop_name: name, nickname: nick || null, address: addr || null, updated_at: new Date().toISOString(),
